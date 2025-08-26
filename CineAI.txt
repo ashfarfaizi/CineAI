@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineAI Pro - Advanced Neural Movie Recommendations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'space': ['ui-monospace', 'monospace'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'fade-in': 'fadeIn 0.3s ease-in',
+                        'pulse-slow': 'pulse 3s ease-in-out infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(147, 51, 234, 0.5)' },
+                            '100%': { boxShadow: '0 0 30px rgba(147, 51, 234, 0.8), 0 0 40px rgba(147, 51, 234, 0.3)' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(100%)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        }
+                    },
+                    backdropBlur: {
+                        xs: '2px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .glass-dark {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.2);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .neon-border {
+            box-shadow: 
+                0 0 15px rgba(139, 69, 19, 0.4),
+                0 0 25px rgba(139, 69, 19, 0.3),
+                0 0 35px rgba(139, 69, 19, 0.2),
+                inset 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+        
+        .movie-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 182, 193, 0.4) 50%, rgba(221, 160, 221, 0.6) 100%);
+            backdrop-filter: blur(30px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.1),
+                0 5px 15px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-20px) scale(1.05) rotateX(10deg);
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 0.15),
+                0 0 40px rgba(139, 69, 19, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border-color: rgba(255, 215, 0, 0.8);
+        }
+        
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255, 105, 180, 0.8) 0%, rgba(255, 215, 0, 0.6) 50%, transparent 70%);
+            border-radius: 50%;
+            animation: float 8s infinite linear;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+        }
+        
+        .bright-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 192, 203, 0.6) 100%);
+            backdrop-filter: blur(25px);
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        
+        .rainbow-border {
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #54a0ff, #5f27cd);
+            background-size: 400% 400%;
+            animation: rainbow 3s ease infinite;
+        }
+        
+        @keyframes rainbow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .sun-glow {
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.3) 0%, rgba(255, 165, 0, 0.2) 50%, transparent 70%);
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            top: -150px;
+            right: -150px;
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        .preference-chip {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(168, 85, 247, 0.3) 100%);
+            border: 2px solid rgba(168, 85, 247, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .preference-chip.selected {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.8) 0%, rgba(147, 51, 234, 0.9) 100%);
+            border-color: rgba(147, 51, 234, 1);
+            color: white;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        
+        .mood-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 182, 193, 0.3) 100%);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .mood-card.selected {
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.7) 0%, rgba(255, 20, 147, 0.8) 100%);
+            border-color: rgba(255, 20, 147, 1);
+            color: white;
+            box-shadow: 0 0 25px rgba(255, 105, 180, 0.4);
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .advanced-slider {
+            background: linear-gradient(90deg, #ec4899, #8b5cf6, #3b82f6);
+            height: 8px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-pink-200 via-purple-200 to-indigo-300 text-gray-800 overflow-x-hidden relative">
+    <!-- Floating Particles Background -->
+    <div class="floating-particles">
+        <div class="particle w-3 h-3" style="left: 10%; animation-delay: 0s; animation-duration: 15s;"></div>
+        <div class="particle w-2 h-2" style="left: 20%; animation-delay: 2s; animation-duration: 12s;"></div>
+        <div class="particle w-4 h-4" style="left: 30%; animation-delay: 4s; animation-duration: 18s;"></div>
+        <div class="particle w-3 h-3" style="left: 40%; animation-delay: 6s; animation-duration: 14s;"></div>
+        <div class="particle w-2 h-2" style="left: 50%; animation-delay: 8s; animation-duration: 16s;"></div>
+        <div class="particle w-3 h-3" style="left: 60%; animation-delay: 1s; animation-duration: 13s;"></div>
+        <div class="particle w-4 h-4" style="left: 70%; animation-delay: 3s; animation-duration: 17s;"></div>
+        <div class="particle w-2 h-2" style="left: 80%; animation-delay: 5s; animation-duration: 11s;"></div>
+        <div class="particle w-3 h-3" style="left: 90%; animation-delay: 7s; animation-duration: 19s;"></div>
+    </div>
+
+    <!-- Sun Glow Effect -->
+    <div class="sun-glow"></div>
+
+    <!-- Navigation -->
+    <nav class="glass fixed top-0 left-0 right-0 z-50 p-4">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3 animate-fade-in">
+                <div class="w-12 h-12 bg-gradient-to-r from-pink-400 via-purple-500 to-indigo-500 rounded-full animate-pulse-slow flex items-center justify-center text-2xl shadow-lg rainbow-border">
+                    🎬
+                </div>
+                <h1 class="text-3xl font-bold gradient-text drop-shadow-lg">CineAI Pro</h1>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <button id="darkModeToggle" class="glass p-3 rounded-full hover:neon-border transition-all duration-300 text-2xl shadow-lg">
+                    ☀️
+                </button>
+                <div class="bright-card px-6 py-3 rounded-full text-sm font-bold text-purple-700 shadow-lg">
+                    Neural Engine: <span class="text-green-600">✨ Active</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-4 relative">
+        <div class="container mx-auto text-center">
+            <div class="animate-slide-up">
+                <h1 class="text-6xl md:text-8xl font-bold mb-8 gradient-text animate-float drop-shadow-2xl">
+                    Your Perfect Movie
+                    <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 animate-glow">
+                        Awaits You
+                    </span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-700 mb-12 max-w-3xl mx-auto leading-relaxed font-medium drop-shadow-sm">
+                    Advanced Neural AI with personalized preferences, mood analysis, and intelligent filtering
+                    for the ultimate movie recommendation experience.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Enhanced Preference System -->
+    <section class="py-12 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <div class="bright-card p-8 rounded-3xl neon-border mb-12 shadow-2xl">
+                <h2 class="text-4xl font-bold mb-8 text-center gradient-text drop-shadow-lg">🧠 Advanced Preference Engine</h2>
+                
+                <!-- User Profile Section -->
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div class="bright-card p-6 rounded-2xl">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-700">👤 Your Profile</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">User ID (1-500)</label>
+                                <input type="number" id="userIdInput" placeholder="Enter your User ID" 
+                                       class="w-full p-3 bg-white/70 border-2 border-purple-300/50 rounded-xl text-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-200" 
+                                       min="1" max="500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Number of Recommendations</label>
+                                <select id="topKInput" class="w-full p-3 bg-white/70 border-2 border-purple-300/50 rounded-xl text-gray-700 focus:border-purple-500">
+                                    <option value="5">Top 5 Movies 🏆</option>
+                                    <option value="10" selected>Top 10 Movies 🎯</option>
+                                    <option value="15">Top 15 Movies 🌟</option>
+                                    <option value="20">Top 20 Movies 🚀</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bright-card p-6 rounded-2xl">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-700">🎭 Current Mood</h3>
+                        <div class="grid grid-cols-2 gap-3" id="moodSelector">
+                            <div class="mood-card p-4 rounded-xl cursor-pointer text-center hover:scale-105 transition-all" data-mood="adventurous">
+                                <div class="text-2xl mb-2">🚀</div>
+                                <div class="font-bold text-sm">Adventurous</div>
+                            </div>
+                            <div class="mood-card p-4 rounded-xl cursor-pointer text-center hover:scale-105 transition-all" data-mood="relaxed">
+                                <div class="text-2xl mb-2">😌</div>
+                                <div class="font-bold text-sm">Relaxed</div>
+                            </div>
+                            <div class="mood-card p-4 rounded-xl cursor-pointer text-center hover:scale-105 transition-all" data-mood="thrilled">
+                                <div class="text-2xl mb-2">🎢</div>
+                                <div class="font-bold text-sm">Thrilled</div>
+                            </div>
+                            <div class="mood-card p-4 rounded-xl cursor-pointer text-center hover:scale-105 transition-all" data-mood="romantic">
+                                <div class="text-2xl mb-2">💕</div>
+                                <div class="font-bold text-sm">Romantic</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Genre Preferences -->
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-6 text-purple-700 flex items-center">
+                        🎪 Favorite Genres 
+                        <span class="text-sm font-normal text-gray-500 ml-2">(Select multiple)</span>
+                    </h3>
+                    <div class="flex flex-wrap gap-3" id="genreSelector">
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="action">
+                            💥 Action
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="comedy">
+                            😂 Comedy
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="drama">
+                            🎭 Drama
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="horror">
+                            👻 Horror
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="romance">
+                            💖 Romance
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="scifi">
+                            🚀 Sci-Fi
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="thriller">
+                            🔪 Thriller
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="adventure">
+                            🗺️ Adventure
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="fantasy">
+                            🧙 Fantasy
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="documentary">
+                            📚 Documentary
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="animation">
+                            🎨 Animation
+                        </div>
+                        <div class="preference-chip px-4 py-2 rounded-full cursor-pointer hover:scale-105 transition-all font-bold text-sm" data-genre="mystery">
+                            🔍 Mystery
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Filters -->
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div class="bright-card p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4 text-purple-700">📅 Time Preferences</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Release Year Range</label>
+                                <div class="flex items-center space-x-4">
+                                    <input type="range" id="yearMinSlider" min="1970" max="2024" value="2000" class="flex-1">
+                                    <span id="yearMinValue" class="text-purple-600 font-bold">2000</span>
+                                    <span class="text-gray-500">to</span>
+                                    <input type="range" id="yearMaxSlider" min="1970" max="2024" value="2024" class="flex-1">
+                                    <span id="yearMaxValue" class="text-purple-600 font-bold">2024</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Movie Length</label>
+                                <select id="durationFilter" class="w-full p-3 bg-white/70 border-2 border-purple-300/50 rounded-xl">
+                                    <option value="any">Any Duration ⏱️</option>
+                                    <option value="short">Short (< 90 min) ⚡</option>
+                                    <option value="medium">Medium (90-150 min) 🎬</option>
+                                    <option value="long">Long (> 150 min) 🎭</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bright-card p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4 text-purple-700">⭐ Quality Preferences</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Minimum Rating</label>
+                                <div class="flex items-center space-x-4">
+                                    <input type="range" id="ratingSlider" min="1" max="10" step="0.5" value="7" class="flex-1 advanced-slider">
+                                    <span id="ratingValue" class="text-purple-600 font-bold">7.0</span>
+                                    <span class="text-yellow-500">⭐</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Content Rating</label>
+                                <select id="contentRating" class="w-full p-3 bg-white/70 border-2 border-purple-300/50 rounded-xl">
+                                    <option value="any">Any Rating 🌐</option>
+                                    <option value="g">G - General Audience 👶</option>
+                                    <option value="pg">PG - Parental Guidance 👨‍👩‍👧‍👦</option>
+                                    <option value="pg13">PG-13 - Teen Appropriate 👦</option>
+                                    <option value="r">R - Mature Content 🔞</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Language & Region -->
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div class="bright-card p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4 text-purple-700">🗣️ Language Preferences</h3>
+                        <div class="flex flex-wrap gap-2" id="languageSelector">
+                            <div class="preference-chip px-3 py-2 rounded-full cursor-pointer text-sm font-bold selected" data-lang="english">
+                                🇺🇸 English
+                            </div>
+                            <div class="preference-chip px-3 py-2 rounded-full cursor-pointer text-sm font-bold" data-lang="hindi">
+                                🇮🇳 Hindi
+                            </div>
+                            <div class="preference-chip px-3 py-2 rounded-full cursor-pointer text-sm font-bold" data-lang="spanish">
+                                🇪🇸 Spanish
+                            </div>
+                            <div class="preference-chip px-3 py-2 rounded-full cursor-pointer text-sm font-bold" data-lang="french">
+                                🇫🇷 French
+                            </div>
+                            <div class="preference-chip px-3 py-2 rounded-full cursor-pointer text-sm font-bold" data-lang="japanese">
+                                🇯🇵 Japanese
+                            </div>
+                            <div class="preference-chip px-3 py-2 rounded-full cursor-pointer text-sm font-bold" data-lang="korean">
+                                🇰🇷 Korean
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bright-card p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4 text-purple-700">🎯 Recommendation Style</h3>
+                        <div class="space-y-3">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="recStyle" value="similar" class="text-purple-500" checked>
+                                <span class="font-bold">🔄 Similar to my history</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="recStyle" value="diverse" class="text-purple-500">
+                                <span class="font-bold">🌈 Diverse exploration</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="recStyle" value="trending" class="text-purple-500">
+                                <span class="font-bold">🔥 Currently trending</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="recStyle" value="hidden" class="text-purple-500">
+                                <span class="font-bold">💎 Hidden gems</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <div class="text-center">
+                    <button id="getRecommendationsBtn" 
+                            class="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:from-pink-400 hover:via-purple-400 hover:to-indigo-400 px-12 py-4 rounded-2xl font-bold text-xl text-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl neon-border disabled:opacity-50 shadow-xl">
+                        <span id="btnText">🧠 Generate AI-Powered Recommendations ✨</span>
+                        <span id="btnLoader" class="hidden">
+                            <div class="inline-block w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin mr-3"></div>
+                            Neural Processing in Progress...
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-16 px-4">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-4 gap-6 max-w-6xl mx-auto">
+                <div class="bright-card p-6 rounded-2xl text-center hover:neon-border transition-all duration-300 animate-fade-in shadow-xl hover:shadow-2xl transform hover:-translate-y-2">
+                    <div class="text-4xl mb-4 animate-bounce-slow">🎯</div>
+                    <div class="text-3xl font-bold text-purple-600 mb-2 drop-shadow-lg">97.3%</div>
+                    <div class="text-gray-600 font-medium">Prediction Accuracy</div>
+                </div>
+                <div class="bright-card p-6 rounded-2xl text-center hover:neon-border transition-all duration-300 animate-fade-in shadow-xl hover:shadow-2xl transform hover:-translate-y-2">
+                    <div class="text-4xl mb-4 animate-pulse">⚡</div>
+                    <div class="text-3xl font-bold text-purple-600 mb-2 drop-shadow-lg">&lt;30ms</div>
+                    <div class="text-gray-600 font-medium">Response Time</div>
+                </div>
+                <div class="bright-card p-6 rounded-2xl text-center hover:neon-border transition-all duration-300 animate-fade-in shadow-xl hover:shadow-2xl transform hover:-translate-y-2">
+                    <div class="text-4xl mb-4 animate-spin-slow">🧠</div>
+                    <div class="text-3xl font-bold text-purple-600 mb-2 drop-shadow-lg">2.5M+</div>
+                    <div class="text-gray-600 font-medium">Neural Connections
+                </div>
+                <div class="bright-card p-6 rounded-2xl text-center hover:neon-border transition-all duration-300 animate-fade-in shadow-xl hover:shadow-2xl transform hover:-translate-y-2">
+                    <div class="text-4xl mb-4">🌍</div>
+                    <div class="text-3xl font-bold text-purple-600 mb-2 drop-shadow-lg">120+</div>
+                    <div class="text-gray-600 font-medium">Countries Supported</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recommendations Section -->
+    <section class="py-16 px-4" id="recommendationsSection" style="display: none;">
+        <div class="container mx-auto max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center gradient-text drop-shadow-lg">🎬 Your AI-Powered Picks</h2>
+            <div id="recommendationsGrid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass mt-12">
+        <div class="container mx-auto px-4 py-6 flex flex-col md:flex-row items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-gradient-to-r from-pink-400 via-purple-500 to-indigo-500 rounded-full flex items-center justify-center">🎬</div>
+                <span class="font-bold text-purple-700">CineAI Pro</span>
+            </div>
+            <div class="text-sm text-gray-700 mt-3 md:mt-0">Made with ❤️ for smarter movie nights</div>
+        </div>
+    </footer>
+
+    <script>
+    // Mood selection
+    (function() {
+        const moodContainer = document.getElementById('moodSelector');
+        let selectedMood = null;
+        if (moodContainer) {
+            moodContainer.querySelectorAll('.mood-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    moodContainer.querySelectorAll('.mood-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedMood = card.getAttribute('data-mood');
+                });
+            });
+        }
+
+        // Toggle selection for chips (genres and languages)
+        function enableChipToggles(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.querySelectorAll('.preference-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chip.classList.toggle('selected');
+                });
+            });
+        }
+        enableChipToggles('genreSelector');
+        enableChipToggles('languageSelector');
+
+        // Sliders live values
+        const yearMinSlider = document.getElementById('yearMinSlider');
+        const yearMaxSlider = document.getElementById('yearMaxSlider');
+        const yearMinValue = document.getElementById('yearMinValue');
+        const yearMaxValue = document.getElementById('yearMaxValue');
+        if (yearMinSlider && yearMinValue) {
+            yearMinSlider.addEventListener('input', () => {
+                if (parseInt(yearMinSlider.value) > parseInt(yearMaxSlider.value)) {
+                    yearMaxSlider.value = yearMinSlider.value;
+                }
+                yearMinValue.textContent = yearMinSlider.value;
+                yearMaxValue.textContent = yearMaxSlider.value;
+            });
+        }
+        if (yearMaxSlider && yearMaxValue) {
+            yearMaxSlider.addEventListener('input', () => {
+                if (parseInt(yearMaxSlider.value) < parseInt(yearMinSlider.value)) {
+                    yearMinSlider.value = yearMaxSlider.value;
+                }
+                yearMinValue.textContent = yearMinSlider.value;
+                yearMaxValue.textContent = yearMaxSlider.value;
+            });
+        }
+
+        const ratingSlider = document.getElementById('ratingSlider');
+        const ratingValue = document.getElementById('ratingValue');
+        if (ratingSlider && ratingValue) {
+            ratingSlider.addEventListener('input', () => {
+                ratingValue.textContent = Number(ratingSlider.value).toFixed(1);
+            });
+        }
+
+        // Mock recommendation engine
+        function getMockMovies() {
+            return [
+                { title: 'Sky Raiders', year: 2019, rating: 7.8, duration: 122, content: 'pg13', genres: ['action','adventure'], mood: 'adventurous', lang: 'english' },
+                { title: 'Calm Seas', year: 2021, rating: 7.2, duration: 98, content: 'pg', genres: ['drama'], mood: 'relaxed', lang: 'english' },
+                { title: 'Hearts in Paris', year: 2016, rating: 8.1, duration: 115, content: 'pg13', genres: ['romance','drama'], mood: 'romantic', lang: 'french' },
+                { title: 'Midnight Coaster', year: 2020, rating: 7.5, duration: 104, content: 'pg13', genres: ['thriller'], mood: 'thrilled', lang: 'english' },
+                { title: 'Starlight Odyssey', year: 2022, rating: 8.3, duration: 140, content: 'pg13', genres: ['scifi','adventure'], mood: 'adventurous', lang: 'english' },
+                { title: 'Quiet Mornings', year: 2018, rating: 7.0, duration: 88, content: 'g', genres: ['comedy','drama'], mood: 'relaxed', lang: 'english' },
+                { title: 'Velvet Nights', year: 2017, rating: 7.9, duration: 126, content: 'r', genres: ['romance'], mood: 'romantic', lang: 'spanish' },
+                { title: 'Edge Protocol', year: 2023, rating: 8.0, duration: 132, content: 'pg13', genres: ['thriller','scifi'], mood: 'thrilled', lang: 'english' },
+                { title: 'Himalayan Trail', year: 2015, rating: 7.6, duration: 110, content: 'pg', genres: ['adventure'], mood: 'adventurous', lang: 'hindi' },
+                { title: 'Serene Garden', year: 2014, rating: 7.1, duration: 95, content: 'g', genres: ['documentary'], mood: 'relaxed', lang: 'japanese' },
+            ];
+        }
+
+        function durationBucket(minutes) {
+            if (minutes < 90) return 'short';
+            if (minutes <= 150) return 'medium';
+            return 'long';
+        }
+
+        function renderMovies(movies) {
+            const section = document.getElementById('recommendationsSection');
+            const grid = document.getElementById('recommendationsGrid');
+            if (!section || !grid) return;
+            grid.innerHTML = '';
+            movies.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'movie-card p-6 rounded-2xl neon-border shadow-2xl hover:shadow-3xl transition-all';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="text-xl font-bold text-purple-700">${m.title}</div>
+                        <div class="text-sm bg-white/60 px-3 py-1 rounded-full">${m.year}</div>
+                    </div>
+                    <div class="text-gray-700 mb-2">⭐ <span class="font-bold">${m.rating.toFixed(1)}</span> • ⏱️ ${m.duration} min</div>
+                    <div class="flex flex-wrap gap-2 text-sm">
+                        ${m.genres.map(g => `<span class="preference-chip px-2 py-1 rounded-full">${g}</span>`).join('')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            section.style.display = movies.length ? 'block' : 'none';
+        }
+
+        function getSelectedFromChips(containerId, attr) {
+            const container = document.getElementById(containerId);
+            if (!container) return [];
+            return Array.from(container.querySelectorAll('.preference-chip.selected')).map(c => c.getAttribute(attr));
+        }
+
+        function getSelectedLanguages() {
+            return getSelectedFromChips('languageSelector', 'data-lang');
+        }
+        function getSelectedGenres() {
+            return getSelectedFromChips('genreSelector', 'data-genre');
+        }
+
+        // Generate button
+        const btn = document.getElementById('getRecommendationsBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        if (btn) {
+            btn.addEventListener('click', () => {
+                if (!selectedMood) {
+                    alert('Please select your current mood (Adventurous, Relaxed, Thrilled, Romantic).');
+                    return;
+                }
+                btn.disabled = true;
+                btnText.classList.add('hidden');
+                btnLoader.classList.remove('hidden');
+
+                const topK = parseInt(document.getElementById('topKInput')?.value || '10');
+                const yearMin = parseInt(yearMinSlider?.value || '1970');
+                const yearMax = parseInt(yearMaxSlider?.value || '2024');
+                const durationPref = document.getElementById('durationFilter')?.value || 'any';
+                const minRating = parseFloat(ratingSlider?.value || '7');
+                const contentPref = document.getElementById('contentRating')?.value || 'any';
+                const genres = getSelectedGenres();
+                const languages = getSelectedLanguages();
+
+                // Simulate async generation
+                setTimeout(() => {
+                    let movies = getMockMovies().filter(m => m.mood === selectedMood);
+                    movies = movies.filter(m => m.year >= yearMin && m.year <= yearMax);
+                    movies = movies.filter(m => m.rating >= minRating);
+                    if (durationPref !== 'any') {
+                        movies = movies.filter(m => durationBucket(m.duration) === durationPref);
+                    }
+                    if (contentPref !== 'any') {
+                        movies = movies.filter(m => m.content === contentPref);
+                    }
+                    if (genres.length) {
+                        movies = movies.filter(m => m.genres.some(g => genres.includes(g)));
+                    }
+                    if (languages.length) {
+                        movies = movies.filter(m => languages.includes(m.lang));
+                    }
+                    movies = movies.slice(0, topK);
+                    renderMovies(movies);
+
+                    btn.disabled = false;
+                    btnText.classList.remove('hidden');
+                    btnLoader.classList.add('hidden');
+                }, 600);
+            });
+        }
+    })();
+    </script>
+
+</body>
+</html>
