@@ -1,9 +1,27 @@
 # CineAI Pro
 
-A lightweight front-end movie recommender with mood-based categories and real API-backed results (no API key required).
+Mood-based movie/show recommendations with real API-backed results and your original styles preserved.
+
+### Open in browser (quick links)
+- Local file (this PC):
+  - `C:\Users\Ashfar Faizi\OneDrive\Desktop\CineAI\index.html`
+- Local server (recommended):
+  - `http://localhost:5500/index.html`
+
+## Features
+- Mood selector: Adventurous, Relaxed, Romantic, Thrilled
+- Genre chips, languages, year range, rating, duration filters
+- Real API-backed results (TVMaze, no API key)
+- Animated, glassmorphism UI preserved
+- Results grid with title, year, rating, duration, genres
+
+## What’s done
+- Wired category selection to real data
+- Switched to TVMaze open API for reliable CORS
+- Externalized logic to `app.js`; kept styling intact
+- Added docs under `docs/`
 
 ## Project Structure
-
 - `index.html` – UI and styles (Tailwind via CDN)
 - `app.js` – Client-side logic and API integration
 - `CineAI.txt` – Original single-file prototype (kept for reference)
@@ -11,16 +29,13 @@ A lightweight front-end movie recommender with mood-based categories and real AP
 - `docs/technologies.md` – Technologies used
 
 ## Run Locally
-
-You can run this as a simple static site.
+This is a static site.
 
 ### Option 1: Double-click
-- Double-click `index.html` to open in your browser.
+- Double-click `index.html` to open directly in your browser.
 
 ### Option 2: Python HTTP server
-- Windows PowerShell / macOS / Linux:
 ```bash
-# Python 3
 python -m http.server 5500
 # then open http://localhost:5500/index.html
 ```
@@ -31,17 +46,13 @@ npx --yes http-server -p 5500 -c-1
 # then open http://localhost:5500/index.html
 ```
 
-## API
-
-- Uses SampleAPIs public movies dataset:
-  - Adventure: `https://api.sampleapis.com/movies/adventure`
-  - Comedy (mapped to Relaxed): `https://api.sampleapis.com/movies/comedy`
-  - Romance: `https://api.sampleapis.com/movies/romance`
-  - Thriller: `https://api.sampleapis.com/movies/thriller`
-- No API key required.
+## API Used
+- TVMaze Shows: `https://api.tvmaze.com/shows`
+  - We map moods to genres and filter client-side.
+  - No API key required; permissive CORS.
 
 ## Notes
-- Styling preserved from the prototype. Logic is externalized to `app.js`.
-- If you want a different API (TMDB, OMDb), share the key and I’ll wire it without changing styling.
+- Styling preserved; only wiring and API integration were added.
+- Want TMDB/OMDb instead? Share your API key and I’ll hook it up without changing styles.
 
 
